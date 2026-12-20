@@ -8,6 +8,7 @@
 ![版式](https://img.shields.io/badge/28%20页-12%20图%20·%2010%20表-555555?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-008080?style=flat-square)
+[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 ![匿名](https://img.shields.io/badge/展示-匿名版本-8b949e?style=flat-square)
 
 </div>
@@ -85,3 +86,4 @@ Word 版另需 `pypandoc` 与 `python-docx`，在 `paper/` 下依次运行 `make
 - 本仓库为匿名展示版本，不包含作者姓名、学校或联系方式。
 - 数据取自题目给定观测与预报；所有含随机性的步骤统一使用 `common.py` 中的 `SEED=42`，重跑结果与 `code/*_results.json` 一致。
 - 论文中的公式编号、图注与数值均由上述脚本实际输出生成。
+- 本仓库采用 [MIT 许可证](LICENSE)。
