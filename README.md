@@ -26,6 +26,7 @@
 ## 论文
 
 - [paper/paper.pdf](paper/paper.pdf)：完整论文（28 页，12 图，10 表，8 篇参考文献）
+- [problem.md](problem.md)：匿名化题意重述与数据表
 - [paper/paper.docx](paper/paper.docx)：Word 版
 - [paper/paper.tex](paper/paper.tex)：LaTeX 源码
 - [paper/abstract.txt](paper/abstract.txt)：摘要纯文本
@@ -46,6 +47,7 @@
 
 ```text
 .
+├── problem.md            匿名化题意重述与数据表
 ├── paper/                论文 PDF / Word / LaTeX 源码、摘要与 Word 生成脚本
 ├── code/                 计算、验证与绘图脚本及结果 JSON
 │   ├── common.py         数据、常量、SEED=42 与公共函数
