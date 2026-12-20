@@ -1,0 +1,1145 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== 编码与中文支持 ==========
+\usepackage{ctex}
+
+% ========== 宏包 ==========
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{seqsplit}
+
+% ========== 西文字体 Times New Roman ==========
+\setmainfont{Times New Roman}
+% 中文加粗用宋体假粗，与 Word 版一致
+\setCJKmainfont{SimSun}[AutoFakeBold=2.5]
+% 数学字体 Times 系（与正文一致），等宽字体与 Word 版一致
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+\setmonofont{Consolas}
+% 代码中 Consolas 缺字形的符号（如 ∈）回退到中文字体
+\xeCJKDeclareCharClass{CJK}{"2208}
+
+% ========== 页面设置（四边2.5cm） ==========
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+% ========== 标题格式 ==========
+\renewcommand{\thesection}{\chinese{section}}
+\titleformat{\section}{\centering\heiti\fontsize{14}{18}\selectfont}{\thesection、}{1em}{}
+\titleformat{\subsection}{\heiti\fontsize{12}{16}\selectfont}{\arabic{section}.\arabic{subsection}}{1em}{}
+\titleformat{\subsubsection}{\heiti\fontsize{12}{16}\selectfont}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}{1em}{}
+
+% ========== 正文格式 ==========
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt plus 1pt}
+\renewcommand{\baselinestretch}{1.25}
+
+% ========== 标题间距 ==========
+\titlespacing*{\section}{0pt}{14pt plus 2pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt}{4pt}
+
+% ========== 首页标题：空 author/date 不占位 ==========
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\heiti\fontsize{16}{20}\selectfont \@title\par}
+  \end{center}
+  \vskip 0.3cm}
+\makeatother
+
+% ========== 浮动体间距 ==========
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+% ========== 图表标题 ==========
+\DeclareCaptionFont{wuhao}{\zihao{5}}
+\captionsetup{font=wuhao, labelsep=space, skip=6pt}
+\captionsetup[figure]{position=below}
+\captionsetup[table]{position=above}
+
+% ========== 页眉页脚：禁止页眉；页码从第一页起页尾居中 ==========
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ========== 代码样式 ==========
+\lstset{
+    basicstyle=\fontsize{9}{11}\selectfont\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red!70!black},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false
+}
+
+\begin{document}
+
+% ========== 第一页：题目 + 摘要 + 关键词 ==========
+\title{\heiti\fontsize{16}{20}\selectfont 基于滞后降雨回归与区间鲁棒优化的日月湖排水调度研究}
+\author{}
+\date{}
+\maketitle
+\thispagestyle{fancy}
+
+{\centering\heiti\fontsize{14}{18}\selectfont 摘　要\par}
+\vspace{6pt}
+\setlength{\parindent}{2em}
+\normalsize
+{\linespread{1.25}\selectfont
+\setlength{\parskip}{6pt}
+
+针对强降雨来临前日月湖的排水调度问题，本文建立三个递进模型：滞后降雨-水位回归模型（模型I）、全枚举0-1泵调度模型（模型II）与角点情景区间鲁棒调度模型\mbox{（模型III）}，依次确定降雨-水位响应关系、确定性最优方案与预报误差下的鲁棒方案。
+
+\textbf{针对问题一}，以甲场逐小时水位变化量$\Delta h_t$为因变量、当小时与前一小时雨量$r_t$、$r_{t-1}$为自变量，建立不含常数项的线性模型$\Delta h_t=\beta_1 r_t+\beta_2 r_{t-1}$，最小二乘估计得系数\textbf{$\beta_1$=0.1984、$\beta_2$=0.0997 cm/mm}，$R^2=0.9877$。滞后项$\beta_2$解释了第5小时无雨而水位仍上涨0.9 cm的现象：前一小时8 mm降雨经汇流滞后贡献0.7976 cm涨幅。参数冻结后不使用乙场后续实测水位，从乙场初始水位开环递推预测，8个小时末水位的平均绝对误差为\textbf{0.0819 cm}，已达0.1 cm读数分辨率的噪声下限。
+
+\textbf{针对问题二}，由回归参数计算逐小时降雨涨幅，以每小时泵开停状态为0-1决策变量，在水位逐时处于$[-4,10]$ cm的约束下建立运行费与启动费之和最小的调度模型，对256个方案全枚举得219个可行。名义估计下\textbf{最迟首泵可安排在第5小时}，再推迟将越限且不可追溯修复。最低费用方案为\textbf{第1–2小时连开、其余停}，总费用\textbf{28元}；其最优性由全枚举与独立混合整数线性规划求解双重确认，结构性下界分析亦给出同一结果。
+
+\textbf{针对问题三}，引入初始水位$\pm1.0$ cm误差与各小时雨量独立处于预报值90\%–110\%的区间误差。由于水位对各不确定量均为线性且系数全正，任意误差组合的最坏情形归约为“初始$+1$且雨量全1.1倍”与“初始$-1$且雨量全0.9倍”两个角点情景，鲁棒模型化为开泵表降雨前一次确定、执行中不调整的双包络约束确定性调度。256个方案中93个鲁棒可行，最低费用\textbf{48元}，含4套并列最优方案，最优性经全域枚举与双场景混合整数线性规划独立确认；按最坏情形安全余量最大推荐\textbf{第2–4小时连开方案}，最坏安全余量\textbf{1.93 cm}，20000组随机误差组合蒙特卡洛复核零越限。与问题二相比鲁棒代价为20元：问题二的低成本方案在不利误差情景下会跌破水位下界而被否决。
+
+上述框架不依赖具体湖泊参数，替换湖面面积、泵排水能力与费用表后即可迁移至同类城市景观湖的预排预泄调度。
+\par}
+
+\vspace{0.2cm}
+
+\noindent{\heiti 关键词：}降雨-水位滞后回归　泵调度　0-1枚举　区间鲁棒优化　预排预泄
+
+\newpage
+
+% ========== 一、问题背景与重述 ==========
+\section{问题背景与重述}
+
+\subsection{问题背景}
+
+强降雨来临前预先降低湖库水位、腾出调蓄空间，是城市防汛中被反复验证的主动防御手段。2026年8月北京应对暴雨时，采取前置预泄库容、封闭山洪沟道、提前布防抽排等措施筑牢城市水安全防线\upcite{ref5}；科普中国对预泄腾库机制的解读亦指出，提前“腾出空间”是削减洪峰压力的前置环节\upcite{ref8}。在流域尺度上，四湖流域形成了“自排—预排—抢排—统排—限排”的调度模式\upcite{ref6}，排水设施运行调度实践中也按防汛预警等级分级预降水位\upcite{ref7}。
+
+这些做法的共同点是雨前预泄：在降雨到来之前以较低代价先降水位，为后续来水留出库容。本文的日月湖排水问题即这一做法在校园景观湖尺度上的具体分析。
+
+与泵调度相关的优化研究已较为成熟。Brás等对供水系统泵调度问题的优化模型作了应用综述，指出电费与启停代价是目标函数的主体\upcite{ref1}；Shao等以混合整数线性规划（MILP）求解配水系统泵调度\upcite{ref2}，Brás等进一步提出混合优化方法以降低调度成本\upcite{ref3}。在水位预测侧，江赜伟等利用支持向量机回归与回归树预测四湖流域排涝闸站雨后水位，$R^2$基本大于0.80\upcite{ref4}。
+
+本题的特殊性在于：观测样本仅8个小时，且题目锁定了无截距二元线性的模型形式，因此响应关系估计采用最小二乘回归而非机器学习方法；调度侧则因决策空间极小（$2^8=256$）而采用全枚举精确求解，并以MILP作独立交叉验证。
+
+\subsection{问题重述}
+
+本题以常水位为零点（高于为正、低于为负，单位cm），给出甲、乙两场降雨的逐小时雨量与水位观测（赛题表1，本文表\ref{tab:data1}），以及未来8小时的预报雨量与泵运行费（赛题表2，本文表\ref{tab:data2}）。湖面面积恒为10000 m$^2$，单台临时泵每小时排水300 m$^3$，初始停机，每小时只能全程开或全程停；停转开每次启动费4元，连续开只收一次；初始水位读数0 cm、此前一小时无雨；要求未来8小时每小时末水位均在$[-4,10]$ cm内（含端点）。三个问题递进展开：
+
+问题一：仅用甲场数据，以逐小时水位变化量为因变量、当小时与前一小时雨量为自变量建立不含常数项的线性模型，并解释甲场第5小时无雨而水位仍上涨的现象；随后保持参数不变，从乙场初始水位出发开环递推预测第1至8小时末水位（不得用乙场实测水位修正），计算8个预测值的平均绝对误差并评价预测效果。
+
+问题二：采用问题一模型计算降雨涨幅（忽略模型预测误差，使用未经舍入的参数估计值），求最迟可将首次开泵安排在第几小时，给出可行方案并说明为何不能再晚；再从所有可行方案中选出总费用最低的一套，列出开泵时段、各小时末水位与总费用，并说明其最优性。
+
+问题三：初始水位读数最大绝对误差1.0 cm（仅影响初始水位），各小时实际雨量在预报值的90\%至110\%之间独立变化，并与初始水位误差任意组合。要求在降雨开始前一次性确定各小时开停状态、执行中不得调整，在所有允许误差组合下逐时水位均满足约束的前提下，求最低排水费用，给出至少一套最优方案并说明最优性。
+
+% ========== 二、问题分析 ==========
+\section{问题分析}
+
+三个问题构成“响应关系估计—确定性调度—区间鲁棒调度”的递进链条：问题一辨识降雨到水位的动态响应，其参数是后两问的唯一输入；问题二在参数与预报均视为确定的条件下求费用最优的开停时序；问题三把初始水位与雨量放入区间不确定集，要求方案对一切误差组合硬可行。整体技术路线如图1所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/png/fig1_problem_flow.png}
+\caption{整体技术路线}
+\label{fig:flow}
+\end{figure}
+
+问题一的核心是估计准则与模型形式的匹配。题目限定无截距二元线性形式且仅有8个样本，最小二乘在该形式下有闭式解且为平方误差准则下的唯一最优；“拟合好”并不等于“还能更好”：水位读数分辨率仅0.1 cm，本文用重抽样探针量化该分辨率对应的误差下限，检验MAE是否已触及这一下限。第5小时无雨而水位上涨的现象由滞后项$\beta_2 r_{t-1}$直接解释，其物理图景是上一小时降雨经坡面汇流滞后一小时进湖。
+
+问题二的核心是0-1调度与时序约束。决策空间仅$2^8=256$，全枚举即可精确求解，无需启发式；难点不在搜索而在论证：最迟首泵需要给出“不能再晚”的不可行性证明，最低费用需要给出可复核的最优性依据。本文用全枚举、独立MILP与结构性下界三方面相互印证，并对回归参数的置信区间作敏感性分析，得到两条性质不同的结论：28元最优对参数扰动稳健，最迟首泵时刻则对参数上偏敏感。
+
+问题三的核心是不确定性的处理。误差组合有无穷多个，逐组合校验不可行；但水位轨迹对初始水位与各小时雨量均为线性且系数全正，线性函数在区间盒上的极值必在角点取得，且同一角点对所有时刻同时最坏。据此把无穷维鲁棒约束严格归约为上、下两条包络轨迹的有限约束，这是本文模型的关键简化，其正确性由证明与20000组蒙特卡洛复核验证。
+
+数据与问题的对应关系：表\ref{tab:data1}为问题一的观测基础，其中甲场用于问题一拟合、乙场用于问题一开环检验；表\ref{tab:data2}的预报雨量与运行费供问题二、三使用。因数据共用，第五章集中作数据处理与检验。
+
+% ========== 三、模型假设 ==========
+\section{模型假设}
+
+结合题意与物理背景，本文提出如下假设。
+
+\begin{enumerate}[topsep=3pt, partopsep=0pt, itemsep=0pt, parsep=3pt]
+\item \textbf{只考虑降雨与泵排水}：调度期内忽略蒸发、渗漏与其他进出水。题目明确要求仅考虑降雨与开泵排水，且8小时短历时内蒸发渗漏量级远小于降雨涨幅。
+\item \textbf{湖面面积恒定}：面积取题目给定的10000 m$^2$，岸坡近似垂直，水位与水量线性换算，据此300 m$^3$/h折合水位降速3 cm/h。
+\item \textbf{响应关系时不变且可迁移}：甲场估计的降雨-水位参数冻结后用于乙场预测并在问题二、三复用。题目要求参数冻结复用，两场同湖同汇流条件。
+\item \textbf{泵按整小时开停}：开停在小时边界瞬时完成，开泵小时内按300 m$^3$/h均匀排水，与题目整小时开停规定及逐时末水位校验口径一致。
+\item \textbf{读数仅含分辨率噪声}：真实水位在读数$\pm0.05$ cm内均匀分布，无系统偏差。该假设仅用于量化误差下限的重抽样探针，不改变点估计。
+\end{enumerate}
+
+% ========== 四、符号说明 ==========
+\section{符号说明}
+
+全文主要符号如表\ref{tab:symbols}所示，其余局部符号在首次出现处说明。
+
+\begin{table}[H]
+\zihao{5}\selectfont
+\centering
+\caption{符号说明}
+\label{tab:symbols}
+\begin{tabularx}{\textwidth}{c X c}
+\toprule
+符号 & \multicolumn{1}{c}{含义} & 单位 \\
+\midrule
+$r_t$ & 第$t$小时雨量（$r_0=0$为观测开始前一时段雨量） & mm \\
+$\hat{r}_t$ & 第$t$小时预报雨量 & mm \\
+$h_t$ & 第$t$小时末水位（常水位为零点） & cm \\
+$\Delta h_t$ & 第$t$小时水位变化量，$\Delta h_t=h_t-h_{t-1}$ & cm \\
+$\beta_1,\beta_2$ & 当小时与前一小时雨量的回归系数 & cm/mm \\
+$d_t$ & 第$t$小时降雨引起的水位涨幅，$d_t=\beta_1\hat{r}_t+\beta_2\hat{r}_{t-1}$ & cm \\
+$x_t$ & 第$t$小时泵开停状态（1开0停），$x_0=0$ & — \\
+$c_t$ & 第$t$小时泵运行费 & 元/h \\
+$k$ & 开泵小时数（或指定时段内开泵小时数$k_t$） & h \\
+$h_t^{\mathrm{hi}},h_t^{\mathrm{lo}}$ & 问题三上、下包络轨迹水位 & cm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ========== 五、数据处理 ==========
+\section{数据处理}
+
+三问共用的观测数据（赛题表1）与预报数据（赛题表2）分别列于表\ref{tab:data1}与表\ref{tab:data2}。
+
+\begin{table}[H]
+\centering
+\caption{两场降雨的逐小时雨量与水位观测（赛题表1）}
+\label{tab:data1}
+\zihao{5}\selectfont
+\begin{tabular}{c ccccccccc}
+\toprule
+小时序号 & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+甲场雨量/mm & 0 & 1 & 4 & 13 & 8 & 0 & 9 & 3 & 0 \\
+甲场水位/cm & $-2.5$ & $-2.4$ & $-1.4$ & 1.7 & 4.4 & 5.3 & 7.0 & 8.6 & 8.9 \\
+乙场雨量/mm & 0 & 0 & 3 & 15 & 8 & 2 & 6 & 4 & 0 \\
+乙场水位/cm & $-2.0$ & $-2.0$ & $-1.3$ & 1.8 & 5.0 & 6.3 & 7.5 & 9.1 & 9.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\zihao{5}\selectfont
+\centering
+\caption{未来8小时预报雨量与泵运行费（赛题表2）}
+\label{tab:data2}
+\begin{tabular}{c cccccccc}
+\toprule
+小时序号 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+预报雨量/mm & 1.7 & 10.4 & 13.7 & 11.5 & 7.7 & 3.8 & 0.2 & 0.0 \\
+运行费/（元/h） & 12 & 12 & 16 & 16 & 14 & 14 & 6 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+完整性检验：观测表两场各9个时段、预报表共8个时段，雨量与水位均无缺失。有效性检验：水位读数均精确至0.1 cm，雨量为非负值；两场降雨期间均未开泵，水位轨迹单调不减（甲场由$-2.5$升至8.9 cm，乙场由$-2.0$升至9.4 cm），与假设1“只进不出”的物理图景一致，未发现异常跳变。按题意口径，序号0的水位为初始水位、雨量为观测开始前一小时的雨量（甲、乙均给0，即递推起点$r_0=0$）；序号1至8为当小时雨量与该小时末水位。
+
+问题一以逐小时水位变化量$\Delta h_t=h_t-h_{t-1}$为因变量，由表\ref{tab:data1}甲场水位差分得8个样本：0.10、1.00、3.10、2.70、0.90、1.70、1.60、0.30 cm。甲场样本用于拟合，乙场样本仅作开环预测检验，不参与任何参数估计，避免信息泄漏。问题二、三使用表\ref{tab:data2}预报雨量与问题一冻结参数，按题目要求以未经舍入的估计值计算，中间结果不提前舍入。
+
+% ========== 六、模型建立与求解 ==========
+\section{模型建立与求解}
+
+\subsection{问题一模型的建立与求解}
+
+\subsubsection{模型I：滞后降雨-水位回归模型的建立}
+
+为刻画降雨进湖的即时与滞后效应，本文建立滞后降雨-水位回归模型（模型I）。以第$t$小时水位变化量为因变量、当小时与前一小时雨量为自变量，按题意不含常数项：
+\begin{equation}
+\Delta h_t = \beta_1 r_t + \beta_2 r_{t-1}, \qquad t=1,\dots,8.
+\label{eq:model1}
+\end{equation}
+
+式\eqref{eq:model1}无常数项意味着零降雨对应零涨幅，与假设1一致；$\beta_1$刻画当小时降雨的即时进湖份额，$\beta_2$刻画上一小时降雨经坡面汇流滞后一小时进湖的份额。
+
+参数采用普通最小二乘（OLS）估计，目标为残差平方和最小：
+\begin{equation}
+\min_{\beta_1,\beta_2}\ \sum_{t=1}^{8}\bigl(\Delta h_t-\beta_1 r_t-\beta_2 r_{t-1}\bigr)^2.
+\label{eq:ols}
+\end{equation}
+
+式\eqref{eq:ols}为无约束凸二次规划，对两参数分别求偏导并令其为零，得正规方程组（关键求解步骤，保留如下）：
+\begin{equation}
+\begin{cases}
+\bigl(\sum_t r_t^2\bigr)\beta_1+\bigl(\sum_t r_t r_{t-1}\bigr)\beta_2=\sum_t r_t\,\Delta h_t,\\[2pt]
+\bigl(\sum_t r_t r_{t-1}\bigr)\beta_1+\bigl(\sum_t r_{t-1}^2\bigr)\beta_2=\sum_t r_{t-1}\,\Delta h_t.
+\end{cases}
+\label{eq:normal}
+\end{equation}
+
+将甲场数据代入式\eqref{eq:normal}，各求和量为$\sum r_t^2=\sum r_{t-1}^2=340$、$\sum r_t r_{t-1}=187$、$\sum r_t\Delta h_t=86.1$、$\sum r_{t-1}\Delta h_t=71.0$，于是
+\begin{equation}
+\begin{cases}
+340\beta_1+187\beta_2=86.1,\\
+187\beta_1+340\beta_2=71.0.
+\end{cases}
+\label{eq:normal_num}
+\end{equation}
+
+式\eqref{eq:normal_num}的系数行列式$D=340^2-187^2=80631\neq0$，由克拉默法则得闭式解
+\begin{equation}
+\beta_1=\frac{86.1\times340-187\times71.0}{80631}=\frac{15997}{80631},\qquad
+\beta_2=\frac{340\times71.0-187\times86.1}{80631}=\frac{80393}{806310}.
+\label{eq:beta}
+\end{equation}
+
+即$\beta_1=0.19839763862534282$、$\beta_2=0.09970482816782628$（cm/mm）。后续计算一律使用该全精度值。实现上用\texttt{numpy.linalg.lstsq}求解，与式\eqref{eq:beta}闭式解逐分量差不超过$2.5\times10^{-16}$，两条独立路径互验一致。
+
+两系数均为正且$\beta_2\approx\beta_1/2$，符合“即时进湖为主、汇流滞后约为其一半”的物理直觉；系数全正这一事实在问题三的角点归约中将被再次用到。
+
+选用OLS而非其他准则的理由：在题目锁定的模型形式下，OLS是平方误差准则的唯一最优解且有闭式解；8个样本不足以支撑更复杂的模型，机器学习类方法（如文献\upcite{ref4}所用支持向量机回归）在此样本量下无优势。绝对偏差（L1）准则的对比见6.1.4节。
+
+\subsubsection{拟合结果与第5小时现象解释}
+
+拟合优度与误差指标定义如下（全文仅此处定义，后续只引用指标名与数值）：决定系数$R^2=1-\mathrm{SSE}/\mathrm{SST}$，其中$\mathrm{SSE}=\sum_t(\Delta h_t-\widehat{\Delta h}_t)^2$、$\mathrm{SST}=\sum_t(\Delta h_t-\overline{\Delta h})^2$；均方根误差$\mathrm{RMSE}=\sqrt{\mathrm{SSE}/n}$；平均绝对误差$\mathrm{MAE}=\frac{1}{n}\sum_t|\hat{h}_t-h_t|$。
+
+甲场拟合得$R^2=0.9877$、RMSE$=0.1112$ cm，逐时拟合与残差见表\ref{tab:q1fit}。
+
+\begin{table}[H]
+\zihao{5}\selectfont
+\centering
+\caption{甲场逐时拟合与残差}
+\label{tab:q1fit}
+\begin{tabular}{c cc ccc}
+\toprule
+$t$ & $r_t$/mm & $r_{t-1}$/mm & 实测$\Delta h_t$/cm & 拟合$\Delta h_t$/cm & 残差/cm \\
+\midrule
+1 & 1 & 0 & 0.10 & 0.1984 & $-0.0984$ \\
+2 & 4 & 1 & 1.00 & 0.8933 & $+0.1067$ \\
+3 & 13 & 4 & 3.10 & 2.9780 & $+0.1220$ \\
+4 & 8 & 13 & 2.70 & 2.8833 & $-0.1833$ \\
+5 & 0 & 8 & 0.90 & 0.7976 & $+0.1024$ \\
+6 & 9 & 0 & 1.70 & 1.7856 & $-0.0856$ \\
+7 & 3 & 9 & 1.60 & 1.4925 & $+0.1075$ \\
+8 & 0 & 3 & 0.30 & 0.2991 & $+0.0009$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+图2以三维拟合平面与残差垂线（左）及逐时残差棒图（右）展示回归效果：观测点紧贴平面，残差全部落在$\pm0.19$ cm内（最大绝对残差$0.1833$ cm）且正负交替，无随雨量增大的趋势，说明无截距线性形式在该数据范围内充分。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{../figures/png/fig2_q1_fit_resid.png}
+\caption{甲场回归诊断：（a）拟合平面；（b）逐时残差}
+\label{fig:q1fit}
+\end{figure}
+
+第5小时甲场无雨（$r_5=0$）而水位仍上涨0.9 cm，模型给出的解释是滞后项：$\Delta h_5=\beta_2 r_4=0.09970482816782628\times8=0.7976$ cm，即第4小时的8 mm降雨经汇流滞后一小时进湖，与实测0.9 cm相差0.10 cm，在残差正常范围内。图3将逐时涨幅分解为即时贡献$\beta_1 r_t$与滞后贡献$\beta_2 r_{t-1}$：第5小时涨幅全部来自滞后项，第6小时则相反（$r_6=9$、$r_5=0$，涨幅全为即时项），两处“无雨仍涨”与“有雨涨幅偏小”的现象都来自同一个滞后项。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/png/fig3_q1_lag_contrib.png}
+\caption{逐时涨幅的即时与滞后贡献分解}
+\label{fig:q1lag}
+\end{figure}
+
+\subsubsection{乙场开环递推预测}
+
+按题意冻结参数（假设3），从乙场初始水位$\hat{h}_0=-2.0$ cm出发开环递推：
+\begin{equation}
+\hat{h}_t=\hat{h}_{t-1}+\beta_1 r_t+\beta_2 r_{t-1},\qquad t=1,\dots,8,
+\label{eq:recursion}
+\end{equation}
+
+按式\eqref{eq:recursion}递推，预测过程中不使用乙场任何实测水位修正。8个小时末水位的预测值、实测值与误差见表\ref{tab:q1pred}。
+
+\begin{table}[H]
+\centering
+\caption{乙场开环预测与误差}
+\label{tab:q1pred}
+\zihao{5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c cccccccc}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+预测/cm & $-2.0000$ & $-1.4048$ & 1.8703 & 4.9530 & 6.1475 & 7.5373 & 8.9291 & 9.3279 \\
+实测/cm & $-2.0$ & $-1.3$ & 1.8 & 5.0 & 6.3 & 7.5 & 9.1 & 9.4 \\
+误差/cm & 0 & $-0.1048$ & $+0.0703$ & $-0.0470$ & $-0.1525$ & $+0.0373$ & $-0.1709$ & $-0.0721$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{8个预测值的平均绝对误差MAE$=0.0819$ cm}。图4上图为预测轨线与实测轨线，下图为逐时误差：误差正负交替、末段不放大，无系统漂移，说明甲场参数迁移到乙场没有累积性偏差；误差量级约为乙场水位变幅（11.4 cm）的0.7\%，预测效果良好。
+
+作为预测类问题的最低基线，初值延续法（naive，8个小时均预测为初始水位$-2.0$ cm）的MAE为6.4750 cm，本文模型较其改善98.74\%。季节性naive不适用于单场8小时降雨过程（无季节周期）；ARIMA、GM(1,1)等统计基线则受题目约束不能用作答案——模型形式被锁定为无截距二元线性、参数须冻结复用，且8个样本不足以辨识其参数，故此处仅以naive作对照。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/png/fig4_q1_b_predict.png}
+\caption{乙场开环预测：轨线对比与逐时误差}
+\label{fig:q1pred}
+\end{figure}
+
+\subsubsection{估计准则对比与噪声下限检验}
+
+为确认OLS的合理性，对比L1（最小绝对偏差）准则，结果见表\ref{tab:q1l1}。L1仅在甲场MAE上略优（0.0917对0.1008 cm），但乙场开环MAE恶化至0.2940 cm，为OLS的3.6倍；甲场RMSE亦由0.1112升至0.1453 cm。L1对个别残差的容忍以牺牲整体平方误差与外推稳定性为代价，故不采用。
+
+\begin{table}[H]
+\zihao{5}\selectfont
+\centering
+\caption{OLS与L1估计准则对比}
+\label{tab:q1l1}
+\begin{tabular}{c cc ccc}
+\toprule
+准则 & $\beta_1$ & $\beta_2$ & 甲RMSE/cm & 甲MAE/cm & 乙MAE/cm \\
+\midrule
+OLS & 0.198398 & 0.099705 & 0.1112 & 0.1008 & \textbf{0.0819} \\
+L1 & 0.204762 & 0.109524 & 0.1453 & 0.0917 & 0.2940 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+进一步追问：0.0819 cm的MAE是否还有规则内的改进空间？水位读数分辨率仅0.1 cm，由假设5，真实水位可视为读数加$U(-0.05,0.05)$噪声。据此作重抽样探针：每次对甲、乙水位叠加独立均匀噪声后重新拟合与开环预测，重复5000次（种子SEED$=42$）。乙场MAE的中位数为0.0822 cm，90\%区间为$[0.0640,0.1083]$ cm；当前OLS的0.0819 cm恰落在第49百分位。
+
+图5给出该分布：OLS误差位于噪声分布的中心而非尾部，说明预测精度已触及数据分辨率的噪声下限。任何试图进一步压低该MAE的做法——增加模型项违反题意、用乙场实测调参属信息泄漏——均不正当，故OLS解即为本问的最终估计。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/png/fig5_q1_noise_hist.png}
+\caption{读数噪声下乙场MAE的重抽样分布（5000次）}
+\label{fig:q1noise}
+\end{figure}
+
+综合以上求解与检验，问题一的答案为：回归系数$\beta_1=0.1984$、$\beta_2=0.0997$ cm/mm（全精度值参与后续计算），$R^2=0.9877$；第5小时水位上涨由前一小时8 mm降雨的滞后贡献0.7976 cm解释；乙场8个小时末水位开环预测的MAE$=0.0819$ cm，已达读数分辨率的噪声下限，模型预测效果满足题目要求。
+
+\subsection{问题二模型的建立与求解}
+
+问题一以0.0819 cm的MAE确立了降雨-水位响应关系。问题二在该参数冻结（题目要求忽略模型预测误差）的基础上，把表\ref{tab:data2}预报雨量折算为逐时涨幅，在确定性条件下求费用最优的开停时序。
+
+\subsubsection{降雨涨幅与无泵水位轨迹}
+
+由假设2，泵排水量折合水位降速为$300/10000\times100=3$ cm/h。第$t$小时降雨涨幅为
+\begin{equation}
+d_t=\beta_1\hat{r}_t+\beta_2\hat{r}_{t-1},\qquad \hat{r}_0=0,
+\label{eq:dt}
+\end{equation}
+
+将表\ref{tab:data2}预报雨量与全精度参数代入式\eqref{eq:dt}，得$d_t$与全程不开泵的水位轨迹$h_t^{(0)}=\sum_{s\le t}d_s$，见表\ref{tab:q2d}。
+
+\begin{table}[H]
+\centering
+\caption{逐时降雨涨幅与不开泵水位轨迹}
+\label{tab:q2d}
+\zihao{5}\selectfont
+\begin{tabular}{c cccccccc}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+$d_t$/cm & 0.3373 & 2.2328 & 3.7550 & 3.6475 & 2.6743 & 1.5216 & 0.4186 & 0.0199 \\
+$h_t^{(0)}$/cm & 0.3373 & 2.5701 & 6.3251 & 9.9726 & 12.6469 & 14.1685 & 14.5871 & 14.6070 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+不开泵水位单调升至14.6070 cm，远超上限10 cm，必须开泵；且第5小时末即达12.6469 cm，说明开泵时机不能太晚。涨幅集中在第3至5小时（合计10.0768 cm），而运行费最低的时段在第1、2小时（12元/h）与第7、8小时（6元/h），雨前开泵比雨中开泵便宜。
+
+\subsubsection{模型II：全枚举0-1泵调度模型的建立}
+
+记$x_t\in\{0,1\}$为第$t$小时开停状态，$x_0=0$（初始停机）。由假设1与假设4，水位状态方程为
+\begin{equation}
+h_t=h_{t-1}+d_t-3x_t,\qquad h_0=0,\quad t=1,\dots,8.
+\label{eq:state}
+\end{equation}
+
+总费用为运行费与启动费之和，启动发生在$x_{t-1}=0$且$x_t=1$时，每次4元，故目标函数为
+\begin{equation}
+\min\ \sum_{t=1}^{8}c_t x_t+4\sum_{t=1}^{8}\max(0,\,x_t-x_{t-1}).
+\label{eq:obj}
+\end{equation}
+
+约束为逐时水位廊道与0-1取值：
+\begin{equation}
+-4\le h_t\le10\ (t=1,\dots,8),\qquad x_t\in\{0,1\},\quad x_0=0.
+\label{eq:cons}
+\end{equation}
+
+式\eqref{eq:state}—\eqref{eq:cons}构成完整的0-1调度模型（模型II）。
+
+求解策略上，决策空间仅$2^8=256$个方案，全枚举即可在毫秒级得到精确最优解，并同时给出全部可行解供“最迟首泵”筛选；文献\upcite{ref1,ref2,ref3}中主流的MILP方法在本题规模下并无必要作为主算法，本文将其用作独立交叉验证（\texttt{scipy.optimize.milp}，HiGHS分支定界）。遗传算法等启发式在如此小的解空间上既无效率优势也无法保证最优，不采用。
+
+\subsubsection{全枚举求解与最迟首泵时刻}
+
+枚举256个方案，按式\eqref{eq:cons}校验得219个可行。最迟首泵时刻的筛选口径为：首泵在第$s$小时当且仅当$x_1=\dots=x_{s-1}=0$且$x_s=1$。结果表明最迟首泵为第5小时，例如方案“第5、6小时开泵、其余停”可行，总费用32元，水位轨迹为0.3373、2.5701、6.3251、9.9726、9.6469、8.1685、8.5871、8.6070 cm，其中第4小时末9.9726 cm贴近上限通过。
+
+不能再晚的证明如下：若首泵推迟到第6小时，则前5小时全停，第5小时末水位为
+\begin{equation}
+h_5=\sum_{t=1}^{5}d_t=12.6469\ \text{cm}>10\ \text{cm}.
+\label{eq:latest}
+\end{equation}
+
+由式\eqref{eq:latest}，首泵之前水位只升不降，第6小时及以后的任何开泵都无法追溯修复第5小时末的越限，故首泵不可能晚于第5小时。独立MILP加入“前5小时强制停泵”约束后返回无可行解，与上述论证一致。
+
+\subsubsection{最低费用方案与最优性论证}
+
+\textbf{全部可行方案中总费用最低为28元，且唯一最优：第1、2小时连开泵，其余停}。开泵时段与各小时末水位见表\ref{tab:q2opt}，费用构成为运行费$12+12=24$元加一次启动费4元。最低水位$-3.4299$ cm$\ge-4$，最高8.6070 cm$\le10$，全程满足约束。
+
+\begin{table}[H]
+\centering
+\caption{问题二最优方案：开停状态与逐时水位}
+\label{tab:q2opt}
+\zihao{5}\selectfont
+\begin{tabular}{c cccccccc}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+开停 & 开 & 开 & 停 & 停 & 停 & 停 & 停 & 停 \\
+$h_t$/cm & $-2.6627$ & $-3.4299$ & 0.3251 & 3.9726 & 6.6469 & 8.1685 & 8.5871 & 8.6070 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+图6给出该方案的水位轨迹与开泵时序：雨前两个小时把水位预降至$-3.43$ cm，腾出6.0 cm调蓄高度，随后全程停泵即可吸纳全部来水。图7将逐时降雨涨幅、时段单价与三套方案的开泵时序对齐展示：最优方案在第1、2小时开泵（各12元/小时，运行费24元），最迟首泵示例在第5、6小时开泵（各14元/小时，运行费28元），4元差价全部来自时段单价；鲁棒方案C在第2–4小时连开（12＋16＋16元）作对照。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../figures/png/fig6_q2_traj.png}
+\caption{问题二三套方案水位轨迹与开泵时序对比}
+\label{fig:q2traj}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{../figures/png/fig7_q2_gantt.png}
+\caption{三套方案开泵时序与时段费用对照}
+\label{fig:q2gantt}
+\end{figure}
+
+最优性由三重独立论证支撑。其一，全枚举覆盖全部256个方案，28元为唯一最小值。其二，独立MILP（HiGHS分支定界）求得同一最优值28元与同一方案。其三，结构性下界论证：由表\ref{tab:q2d}，第6小时末不开泵水位为14.1685 cm，约束$h_6=14.1685-3k_6\le10$要求前6小时内开泵时数
+\begin{equation}
+k_6\ge\frac{14.1685-10}{3}=1.39\ \Longrightarrow\ k_6\ge2.
+\label{eq:lb2}
+\end{equation}
+
+前6小时中任选2小时的最低运行费为第1、2小时的$12+12=24$元；又因$x_0=0$且至少开泵2小时，至少发生1次启动（4元）。故任何可行方案总费用不低于$24+4=28$元，而该下界恰被表\ref{tab:q2opt}方案取到，最优性得证。
+
+\subsubsection{参数敏感性分析}
+
+回归参数存在估计不确定性。取6.1.4节噪声探针给出的$\beta$的90\%置信矩形：$\beta_1\in[0.193923,0.202845]$，$\beta_2\in[0.095227,0.104151]$。在其四角点分别全枚举，并作5000组联合均匀抽样。结果：四个角点与全部5000组样本下，28元方案均保持可行且最优（可行率100\%、最优率100\%），最优费用恒为28元；其最坏安全余量下界0.5084 cm（第2小时末$-3.4916$ cm）、上界0.9572 cm（第8小时末9.0428 cm）。
+
+机理在于矩形内总来水$49(\beta_1+\beta_2)\in[14.17,15.04]$ cm恒使式\eqref{eq:lb2}的$k_6\ge2$成立，28元是普适下界。
+
+与之相对，最迟首泵时刻并不稳健：不开泵第4小时末水位为$37.3\beta_1+25.8\beta_2$，名义值9.9726 cm距上限仅0.0274 cm，置信上角处达10.2532 cm$>10$；联合抽样下最迟首泵72.0\%为第5小时、28.0\%退化为第4小时。图8以$\beta$平面等高线与首泵小时分布展示这一分化。因此本文的表述为：名义估计下最迟首泵为第5小时，该边界对参数上偏敏感；而最低费用28元及其方案对参数扰动完全稳健。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/png/fig8_q2_sensitivity.png}
+\caption{问题二参数敏感性：可行性与最迟首泵边界}
+\label{fig:q2sens}
+\end{figure}
+
+综合以上求解与检验，问题二的答案为：最迟首泵可安排在第5小时（第5、6小时开泵的32元方案可行，推迟到第6小时则第5小时末水位12.6469 cm必然越限）；最低费用方案为第1–2小时连开泵，总费用28元，最优性由全枚举、独立MILP与结构性下界三重确认，且对参数扰动稳健。
+
+\subsection{问题三模型的建立与求解}
+
+问题二的28元方案依赖精确的初始水位与雨量预报。问题三引入测量与预报误差，要求方案在降雨开始前一次性确定、执行中不得调整，且对所有允许误差组合硬可行——这是从确定性优化到区间鲁棒优化的递进。
+
+\subsubsection{不确定集与鲁棒约束}
+
+按题意，初始水位真值$h_0$与逐时实际雨量$r_t$的不确定集为
+\begin{equation}
+h_0\in[-1,1],\qquad r_t\in[0.9\hat{r}_t,\,1.1\hat{r}_t]\ (t=1,\dots,8),
+\label{eq:unc}
+\end{equation}
+
+各分量独立变化且任意组合。鲁棒约束要求式\eqref{eq:state}的水位轨迹对不确定集中一切取值均满足$-4\le h_t\le10$。这是一个含无穷多场景的半无限约束，直接求解不可行，需要利用结构作等价归约。
+
+\subsubsection{角点归约：无穷场景化为两条包络}
+
+将状态方程式\eqref{eq:state}显式展开：
+\begin{equation}
+h_t=h_0+\sum_{s=1}^{t}\bigl(\beta_1 r_s+\beta_2 r_{s-1}\bigr)-3\sum_{s=1}^{t}x_s.
+\label{eq:explicit}
+\end{equation}
+
+式\eqref{eq:explicit}中，对固定的开停方案$\symbfit{x}$，$h_t$是$h_0$与各$r_s$的线性函数：$h_0$的系数恒为1；$r_s$（$s<t$）的系数为$\beta_1+\beta_2$，$r_t$的系数为$\beta_1$。由问题一已验$\beta_1,\beta_2>0$，所有系数全正。
+
+线性函数在区间盒（式\eqref{eq:unc}）上的最大值与最小值必在角点取得；又因系数全正，同一角点对所有时刻$t$同时最坏：上界最坏为“$h_0=+1$且雨量全取1.1倍”，下界最坏为“$h_0=-1$且雨量全取0.9倍”。记对应轨迹为$h_t^{\mathrm{hi}}$与$h_t^{\mathrm{lo}}$，则
+\begin{equation}
+\max h_t=h_t^{\mathrm{hi}},\qquad \min h_t=h_t^{\mathrm{lo}},\qquad \forall t,
+\label{eq:corner}
+\end{equation}
+
+式\eqref{eq:corner}的极值均在式\eqref{eq:unc}的不确定集上取得。于是无穷多误差组合下的鲁棒约束严格等价于两条包络轨迹的有限约束：
+\begin{equation}
+h_t^{\mathrm{lo}}\ge-4,\qquad h_t^{\mathrm{hi}}\le10,\qquad t=1,\dots,8.
+\label{eq:envelope}
+\end{equation}
+
+这就是角点情景区间鲁棒调度模型（模型III）：目标函数仍为式\eqref{eq:obj}，约束为式\eqref{eq:envelope}与$x_t\in\{0,1\}$。归约不引入任何保守性——它是最坏情形的精确刻画，而非放缩。
+
+\subsubsection{求解结果与推荐方案}
+
+对256个方案按式\eqref{eq:envelope}双包络校验，得93个鲁棒可行方案（较问题二的219个大幅收缩）。最低总费用48元，共4套并列最优，见表\ref{tab:q3ties}。
+
+\begin{table}[H]
+\centering
+\caption{问题三并列最优方案对比}
+\label{tab:q3ties}
+\zihao{5}\selectfont
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{c c ccc ccc}
+\toprule
+方案 & 开泵时段 & 运行费/元 & 启动费/元 & 总费用/元 & 上包络峰值/cm & 下包络谷值/cm & 最坏余量/cm \\
+\midrule
+A & 4–6连开 & 44 & 4 & 48 & 8.9699 & $-0.6965$ & 1.0301 \\
+B & 2、5、6 & 40 & 8 & 48 & 8.9699 & $-1.6869$ & 1.0301 \\
+\textbf{C（推荐）} & \textbf{2–4连开} & \textbf{44} & \textbf{4} & \textbf{48} & \textbf{8.0677} & $\symbf{-1.6869}$ & \textbf{1.9323} \\
+D & 1、5、6 & 40 & 8 & 48 & 8.9699 & $-3.6965$ & 0.3035 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+并列最优之间按“最坏情形安全余量最大”择优，余量定义为上限余量$10-\max_t h_t^{\mathrm{hi}}$与下限余量$\min_t h_t^{\mathrm{lo}}+4$中的较小者。\textbf{方案C（第2–4小时连开、单次启动）余量1.9323 cm为四者最大，故推荐C}。其双包络轨迹见表\ref{tab:q3env}：上包络峰值8.0677 cm距上限1.93 cm，下包络谷值$-1.6869$ cm距下限2.31 cm，两侧均留有充足缓冲。
+
+\begin{table}[H]
+\centering
+\caption{推荐方案C的上、下包络轨迹}
+\label{tab:q3env}
+\zihao{5}\selectfont
+\begin{tabular}{c cccccccc}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+$h_t^{\mathrm{hi}}$/cm & 1.3710 & 0.8271 & 1.9576 & 2.9699 & 5.9116 & 7.5854 & 8.0458 & 8.0677 \\
+$h_t^{\mathrm{lo}}$/cm & $-0.6965$ & $-1.6869$ & $-1.3074$ & $-1.0246$ & 1.3822 & 2.7517 & 3.1284 & 3.1463 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+图9展示方案C的双包络与可行管：两条包络全程处于$[-4,10]$ cm内，任意误差组合的实际轨迹都被夹在两者之间。图10对比四套并列方案的余量，C的余量1.9323 cm为四套中最大，A、B同为1.0301 cm，D为0.3035 cm；方案D虽然费用相同，但下包络谷值$-3.6965$ cm距下限仅0.30 cm，任何额外的未建模扰动都可能使其越限，不宜采用。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/png/fig9_q3_envelope.png}
+\caption{推荐方案C的双包络轨迹}
+\label{fig:q3env}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{../figures/png/fig10_q3_margin.png}
+\caption{四套并列最优方案的最坏安全余量对比}
+\label{fig:q3margin}
+\end{figure}
+
+\subsubsection{最优性、鲁棒性验证与鲁棒代价}
+
+先说明问题二的28元方案为何在问题三不可行。该方案第1、2小时连开，下包络（$h_0=-1$、雨量0.9倍）第2小时末水位为
+\begin{equation}
+h_2^{\mathrm{lo}}=-1+0.9(d_1+d_2)-6=-4.6869\ \text{cm}<-4\ \text{cm},
+\label{eq:q2fail}
+\end{equation}
+
+跌破下限；MILP固定该方案后返回无可行解，与计算一致。低成本的前两小时连开方案被下界约束否决，这是费用上升的直接原因。
+
+费用升至48元的机理可由包络时序必要条件刻画。上包络不开泵水位第4、5、6小时末分别为11.9699、14.9116、16.5854 cm，约束要求前4小时至少开泵1小时、前5小时至少2小时、前6小时至少3小时（$k_6\ge(16.5854-10)/3=2.20$）；下包络则禁止第1、2小时同时开泵（式\eqref{eq:q2fail}）。在这些必要条件下松弛枚举，最低费用恰为48元，且被表\ref{tab:q3ties}的4套方案取到，构成结构性下界论证。
+
+全枚举与独立双场景MILP（HiGHS）均确认最优值48元。角点归约的正确性另以蒙特卡洛复核：对推荐方案C抽取20000组随机误差组合（$h_0\sim U(-1,1)$，各小时雨量在$[0.9\hat{r}_t,1.1\hat{r}_t]$独立均匀，SEED$=42$），逐时校验零越限；样本最高水位7.6895 cm、最低$-1.6396$ cm，均被C的包络8.0677/$-1.6869$ cm覆盖，归约无遗漏。
+
+与问题二相比，鲁棒代价为$48-28=20$元，相对上升71.4\%。图11以增减瀑布图分解这一增量：运行费由24元升至44元（开泵时段从低价的第1–2小时移向第2–4小时并延长），启动费保持4元（推荐方案仍为单次启动的连开结构）。多付这20元后，初始水位$\pm1$ cm与雨量$\pm10\%$的任意误差组合下水位均不越限。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{../figures/png/fig11_robust_price.png}
+\caption{鲁棒代价分解：28元至48元的增量}
+\label{fig:robustprice}
+\end{figure}
+
+从方案空间整体看，图12把全部256个方案置于“总费用—最坏情形安全余量”平面：横轴为式\eqref{eq:envelope}双包络定义的最坏安全余量，纵轴为总费用。三个区域界限分明：93个鲁棒可行方案余量全为正（0.30–3.30 cm），126个名义可行方案在角点包络下越限（$-2.25$ 至 $-0.59$ cm），其余37个方案名义即不可行（$-7.85$ 至 $-3.59$ cm）。问题二的最优28元方案落在鲁棒越限一侧（余量$-1.07$ cm），这正是鲁棒代价20元的来源；鲁棒可行一侧的最低费用48元恰由四套并列最优方案取到（A、B余量同为$1.03$ cm，C为$1.93$ cm，D为$0.30$ cm），推荐方案C在并列最优中余量最大。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{../figures/png/fig12_scheme_space.png}
+\caption{全枚举方案空间：总费用与最坏安全余量}
+\label{fig:schemespace}
+\end{figure}
+
+综合以上求解与检验，问题三的答案为：最低排水费用48元；推荐方案为第2–4小时连开泵（单次启动），其上包络峰值8.0677 cm、下包络谷值$-1.6869$ cm，最坏安全余量1.93 cm，在全部允许误差组合下逐时水位均满足$[-4,10]$ cm约束；最优性由全枚举、双场景MILP与结构性下界确认，鲁棒性由角点归约证明与20000组蒙特卡洛复核验证。
+
+% ========== 七、模型的评价、改进与推广 ==========
+\section{模型的评价、改进与推广}
+
+\subsection{模型的优点}
+
+\textbf{角点归约严格等价}：利用水位对不确定量的线性性与系数全正，把无穷多误差组合精确归约为两条包络轨迹，无保守性损失，且归约本身可被蒙特卡洛独立复核。
+
+\textbf{关键结论多维互验}：回归闭式解与数值解互验差不超过$2.5\times10^{-16}$，枚举与MILP同值同方案，角点归约经20000组随机误差组合复核零越限，三问结论不依赖单一算法的正确性。
+
+\textbf{全流程可复现}：随机种子统一（SEED$=42$）、参数全精度传递、依赖版本锁定，文中任一数值可由支撑材料代码重跑复核。
+
+\subsection{模型的局限与改进方向}
+
+\textbf{小样本下边界结论偏脆弱}：观测仅8个样本，参数置信区间较宽，最迟首泵时刻对参数上偏敏感（名义余量仅0.0274 cm），该边界结论的稳健性弱于费用结论。
+
+\textbf{线性时不变响应有适用域}：忽略流域饱和、前期土壤含水量等非线性效应，在远超观测雨量范围（甲场最大13 mm/h）的极端降雨下可能失真，本文适用域以观测雨量范围为限。
+
+针对上述局限，若获取更多场次的降雨-水位观测，可估计参数随前期湿润状态的变化，或以置信区间为输入作分布鲁棒优化，在“最坏情形硬约束”与“期望费用”之间取得更细的权衡；若放宽模型形式，可引入非线性汇流项并作留出检验。
+
+\subsection{模型的推广}
+
+本文框架不依赖具体湖泊参数，替换湖面面积、泵排水能力与费用表后，可直接迁移至同类城市景观湖、校园水体与小型水库的预排预泄调度；角点归约手法适用于一切状态方程对不确定量线性且系数定号的调度问题，如供水管网泵调度\upcite{ref1,ref2}与灌区闸站联合调度\upcite{ref4,ref6}。
+
+% ========== 参考文献 ==========
+\newpage
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{ref5} 北京市人民政府. 前置预泄库容\ 封闭山洪沟道\ 提前布防抽排\ 暴雨中，北京这样筑牢城市水安全防线[EB/OL]. (2026-08-13)[2026-12-18].\newline \url{https://www.beijing.gov.cn/ywdt/yaowen/202608/t20260813_4820934.html}.
+
+\bibitem{ref8} 科普中国. 预泄腾库：为洪水提前“腾出空间”——主汛期来临前，水库的主动“瘦身”战术[EB/OL]. (2026-11-13)[2026-12-18]. \url{https://www.kepuchina.cn/article/articleinfo?ar_id=759804&business_type=100}.
+
+\bibitem{ref6} 百度百科. 四湖流域[EB/OL]. [2026-12-18]. \href{https://baike.baidu.com/item/\%E5\%9B\%9B\%E6\%B9\%96\%E6\%B5\%81\%E5\%9F\%9F}{https://baike.baidu.com/item/四湖流域}.
+
+\bibitem{ref7} 中国建筑科学研究院建筑防火研究所. 排水设施运行调度: 城镇排水管渠与泵站运行、维护及安全技术规程 CJJ 68-2016[EB/OL]. [2026-12-18]. \url{http://gf.cabr-fire.com/article-47271.htm}.
+
+\bibitem{ref1} BRÁS M, MOURA A, ANDRADE-CAMPOS A. Cost efficiency in water supply systems: An applied review on optimization models for the pump scheduling problem[J]. European Journal of Operational Research, 2025, 323(1): 1-19. DOI: 10.1016/j.ejor.2024.07.039.
+
+\bibitem{ref2} SHAO Y, ZHOU X, YU T, et al. Pump scheduling optimization in water distribution system based on mixed integer linear programming[J]. European Journal of Operational Research, 2024, 313(3): 1140-1151. DOI: 10.1016/j.ejor.2023.08.055.
+
+\bibitem{ref3} BRÁS M, MOURA A, ANDRADE-CAMPOS A. A novel hybrid optimization approach for cost-efficient pump scheduling in water supply systems[J]. Omega, 2026, 138: 103378. DOI: 10.1016/j.omega.2025.103378.
+
+\bibitem{ref4} 江赜伟, 杨士红, 柳真扬, 等. 基于机器学习的排涝闸站雨后水位预测[J]. 灌溉排水学报, 2022, 41(4): 135-140. DOI: 10.13522/j.cnki.ggps.2021600.
+
+\end{thebibliography}
+
+% ========== 附录 ==========
+\newpage
+\section*{附录}
+\addcontentsline{toc}{section}{附录}
+
+以下为本文数值计算的完整代码（Python 3.14，依赖 numpy 与 scipy，绘图脚本从略）。
+
+公共模块：数据、常量与状态方程（\texttt{common.py}）。
+\begin{lstlisting}[language=Python]
+# -*- coding: utf-8 -*-
+"""公共数据、常量与函数。所有脚本统一从此模块取数，避免重复与漂移。"""
+import json
+import itertools
+import numpy as np
+
+SEED = 42                      # 全局随机种子（唯一出处）
+AREA = 10000.0                 # 湖面面积 m^2
+PUMP = 300.0 / AREA * 100      # 泵排水能力折合水位 3 cm/h
+LO, HI = -4.0, 10.0            # 水位约束区间 cm（含端点）
+START_FEE = 4.0                # 每次停->开启动费 元
+TOL = 1e-12                    # 可行性判定容差
+
+# 表1：两场降雨（序号0为观测前一小时，雨量0；序号1..8为当小时）
+RAIN_A = np.array([0, 1, 4, 13, 8, 0, 9, 3, 0], float)
+LEVEL_A = np.array([-2.5, -2.4, -1.4, 1.7, 4.4, 5.3, 7.0, 8.6, 8.9])
+RAIN_B = np.array([0, 0, 3, 15, 8, 2, 6, 4, 0], float)
+LEVEL_B = np.array([-2.0, -2.0, -1.3, 1.8, 5.0, 6.3, 7.5, 9.1, 9.4])
+# 表2：未来8小时预报（序号0..8）与逐小时运行费（第1..8小时）
+RAIN_F = np.array([0, 1.7, 10.4, 13.7, 11.5, 7.7, 3.8, 0.2, 0.0])
+COST_H = np.array([12, 12, 16, 16, 14, 14, 6, 6], float)
+T = np.arange(1, 9)
+
+
+def design(rain):
+    """无截距设计矩阵：列为当小时雨量与前一小时雨量。"""
+    return np.column_stack([rain[T], rain[T - 1]])
+
+
+def load_beta(path='q1_results.json'):
+    d = json.load(open(path, encoding='utf-8'))
+    return np.array([d['b1'], d['b2']])
+
+
+def levels(x, d, h0=0.0):
+    """逐小时末水位：h_t = h0 + sum_{s<=t}(d_s - PUMP*x_s)。"""
+    return h0 + np.cumsum(d) - PUMP * np.cumsum(x)
+
+
+def feasible(lv, lo=LO, hi=HI):
+    return bool(lv.min() >= lo - TOL and lv.max() <= hi + TOL)
+
+
+def total_cost(x):
+    """返回 (总费用, 运行费, 启动次数)。启动费按停->开跳变计。"""
+    x = np.asarray(x)
+    run = float(COST_H @ x)
+    prev = np.r_[0, x[:-1]]
+    starts = int(((x == 1) & (prev == 0)).sum())
+    return run + START_FEE * starts, run, starts
+
+
+def enumerate_feasible(d, h0=0.0):
+    """全枚举 2^8 方案，返回可行方案列表。"""
+    out = []
+    for x in itertools.product((0, 1), repeat=8):
+        lv = levels(x, d, h0)
+        if feasible(lv):
+            c, run, starts = total_cost(x)
+            out.append({'x': x, 'levels': lv.tolist(),
+                        'cost': c, 'run': run, 'starts': starts})
+    return out
+\end{lstlisting}
+
+问题一：无截距回归与乙场开环递推（\texttt{q1.py}）。
+\begin{lstlisting}[language=Python]
+# -*- coding: utf-8 -*-
+"""问题一：无截距二元线性回归（甲场）+ 乙场开环递推预测"""
+import json
+import numpy as np
+import common as c
+
+X = c.design(c.RAIN_A)
+y = np.diff(c.LEVEL_A)
+beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+b1, b2 = beta
+
+fit = X @ beta
+resid = y - fit
+sse = float(resid @ resid)
+rmse = float(np.sqrt(sse / len(y)))
+r2_centered = 1 - sse / float(((y - y.mean()) ** 2).sum())
+r2_uncentered = 1 - sse / float((y ** 2).sum())
+
+print('=== 问题一(1) 甲场回归 ===')
+print(f'b1 (当小时雨量系数) = {b1!r}')
+print(f'b2 (前一小时雨量系数) = {b2!r}')
+print(f'SSE={sse:.6f}  RMSE={rmse:.6f} cm')
+print(f'R2(中心化)={r2_centered:.6f}  R2(未中心化)={r2_uncentered:.6f}')
+print('t  r_t  r_{t-1}  实测dh  拟合dh  残差')
+for i, ti in enumerate(c.T):
+    print(f'{ti}  {c.RAIN_A[ti]:4.0f}  {c.RAIN_A[ti-1]:6.0f}  '
+          f'{y[i]:6.2f}  {fit[i]:7.4f}  {resid[i]:+7.4f}')
+print()
+print('第5小时解释: r5=0, r4=8 -> 拟合dh5 = b2*8 =', repr(float(b2 * 8)),
+      ' 实测dh5 =', y[4])
+
+# (2) 乙场开环递推：参数冻结，h0=LEVEL_B[0]，不用乙场实测水位修正
+Xb = c.design(c.RAIN_B)
+pred = c.LEVEL_B[0] + np.cumsum(Xb @ beta)
+err = pred - c.LEVEL_B[1:]
+mae = float(np.abs(err).mean())
+
+print()
+print('=== 问题一(2) 乙场递推预测 ===')
+print('t  预测水位  实测水位  误差')
+for i, ti in enumerate(c.T):
+    print(f'{ti}  {pred[i]:8.4f}  {c.LEVEL_B[ti]:8.2f}  {err[i]:+8.4f}')
+print(f'MAE = {mae!r} cm')
+
+json.dump({'b1': float(b1), 'b2': float(b2), 'pred_b': pred.tolist(),
+           'mae': mae, 'rmse_a': rmse, 'r2_centered': r2_centered},
+          open('q1_results.json', 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=2)
+print('结果已存 q1_results.json')
+\end{lstlisting}
+
+问题一：L1 准则对比与读数噪声下限检验（\texttt{q1\_probe.py}）。
+\begin{lstlisting}[language=Python]
+# -*- coding: utf-8 -*-
+"""问题一探针：估计准则替代方案(L1) + 水位读数分辨率(0.1cm)噪声下限"""
+import json
+import numpy as np
+from scipy.optimize import linprog
+import common as c
+
+X = c.design(c.RAIN_A)
+y = np.diff(c.LEVEL_A)
+Xb = c.design(c.RAIN_B)
+
+
+def predict_b(beta):
+    return c.LEVEL_B[0] + np.cumsum(Xb @ beta)
+
+
+def mae_b(beta):
+    return float(np.abs(predict_b(beta) - c.LEVEL_B[1:]).mean())
+
+
+b_ols, *_ = np.linalg.lstsq(X, y, rcond=None)
+
+# L1（最小绝对偏差）：min sum(u+v) s.t. Xβ + u - v = y, u,v>=0
+n = len(y)
+obj = np.r_[np.zeros(2), np.ones(2 * n)]
+Aeq = np.hstack([X, np.eye(n), -np.eye(n)])
+res = linprog(obj, A_eq=Aeq, b_eq=y,
+              bounds=[(None, None)] * 2 + [(0, None)] * (2 * n), method='highs')
+assert res.status == 0, res.message
+b_l1 = res.x[:2]
+
+print('准则      b1        b2        甲RMSE    甲MAE     乙MAE')
+metrics = {}
+for name, b in (('OLS', b_ols), ('L1', b_l1)):
+    r = y - X @ b
+    row = {'b1': float(b[0]), 'b2': float(b[1]),
+           'rmse_a': float(np.sqrt((r ** 2).mean())),
+           'mae_a': float(np.abs(r).mean()), 'mae_b': mae_b(b)}
+    metrics[name] = row
+    print(f'{name:4s}  {b[0]:.6f}  {b[1]:.6f}  '
+          f'{row["rmse_a"]:.6f}  {row["mae_a"]:.6f}  {row["mae_b"]:.6f}')
+
+# 噪声下限：真实水位=读数+U(-0.05,0.05)，重抽样重拟合
+rng = np.random.default_rng(c.SEED)
+maes, b1s, b2s = [], [], []
+for _ in range(5000):
+    yy = np.diff(c.LEVEL_A + rng.uniform(-0.05, 0.05, 9))
+    bb, *_ = np.linalg.lstsq(X, yy, rcond=None)
+    maes.append(mae_b(bb)); b1s.append(bb[0]); b2s.append(bb[1])
+maes = np.array(maes)
+p5, p95 = np.percentile(maes, [5, 95])
+b1q = np.percentile(b1s, [5, 95]); b2q = np.percentile(b2s, [5, 95])
+print()
+print('读数分辨率噪声探针（5000次，seed=%d）:' % c.SEED)
+print(f'乙MAE分布: 中位数={np.median(maes):.4f}  5%分位={p5:.4f}  95%分位={p95:.4f}')
+print(f'b1: {b1q[0]:.4f} ~ {b1q[1]:.4f}  b2: {b2q[0]:.4f} ~ {b2q[1]:.4f}')
+print(f'当前OLS的乙MAE={mae_b(b_ols):.4f} 在该分布中的分位='
+      f'{(maes < mae_b(b_ols)).mean()*100:.1f}%')
+
+json.dump({'metrics': metrics,
+           'noise': {'mae_median': float(np.median(maes)),
+                     'mae_p5': float(p5), 'mae_p95': float(p95),
+                     'b1_p5': float(b1q[0]), 'b1_p95': float(b1q[1]),
+                     'b2_p5': float(b2q[0]), 'b2_p95': float(b2q[1]),
+                     'ols_percentile': float((maes < mae_b(b_ols)).mean())}},
+          open('q1_probe_results.json', 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=2)
+print('结果已存 q1_probe_results.json')
+\end{lstlisting}
+
+问题二：全枚举 0-1 泵调度（\texttt{q2.py}）。
+\begin{lstlisting}[language=Python]
+# -*- coding: utf-8 -*-
+"""问题二：8小时泵调度全枚举（2^8=256），最迟首泵 + 最低费用"""
+import json
+import numpy as np
+import common as c
+
+beta = c.load_beta()
+d = c.design(c.RAIN_F) @ beta
+nopump = np.cumsum(d)
+
+print('降雨涨幅 d_t (cm):', np.round(d, 6).tolist())
+print('不开泵水位轨迹:', np.round(nopump, 6).tolist())
+
+results = c.enumerate_feasible(d, h0=0.0)
+print(f'可行方案数: {len(results)} / 256')
+
+# 最迟首泵：首泵在第s小时 => x[0..s-2]=0 且 x[s-1]=1
+latest = None
+for s in range(8, 0, -1):
+    cand = [r for r in results
+            if all(v == 0 for v in r['x'][:s - 1]) and r['x'][s - 1] == 1]
+    if cand:
+        latest = (s, cand)
+        break
+s, cand = latest
+print(f'最迟首泵: 第{s}小时, 该约束下可行方案数={len(cand)}')
+ex = min(cand, key=lambda r: r['cost'])
+print('示例可行方案 x =', ex['x'], ' 费用 =', ex['cost'])
+print('示例水位 =', np.round(ex['levels'], 6).tolist())
+if s < 8:
+    print(f'首泵若推迟到第{s+1}小时: 前{s}小时全停, 第{s}小时末水位='
+          f'{nopump[s-1]:.6f} > 10, 必然越限')
+
+best = min(r['cost'] for r in results)
+ties = [r for r in results if abs(r['cost'] - best) < 1e-9]
+print(f'最低总费用 = {best}, 并列最优方案数 = {len(ties)}')
+for r in ties:
+    print('x =', r['x'], f"运行费={r['run']}, 启动次数={r['starts']}, "
+          f"总费用={r['cost']}")
+    print('  水位 =', np.round(r['levels'], 6).tolist())
+
+json.dump({'d': d.tolist(), 'nopump': nopump.tolist(),
+           'n_feasible': len(results), 'latest_first_pump': s,
+           'best_cost': best,
+           'optimal': [{'x': list(r['x']), 'levels': r['levels'],
+                        'run': r['run'], 'starts': r['starts']} for r in ties]},
+          open('q2_results.json', 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=2)
+print('结果已存 q2_results.json')
+\end{lstlisting}
+
+问题二：参数敏感性分析（\texttt{q2\_sensitivity.py}）。
+\begin{lstlisting}[language=Python]
+# -*- coding: utf-8 -*-
+"""问题二敏感性：β 在估计置信区间内扰动时，28元方案是否仍可行/仍最优；
+最迟首泵结论是否稳定。β 联合样本来自问题一同款读数分辨率重抽样(seed=SEED)。"""
+import json
+import itertools
+import numpy as np
+import common as c
+
+Xb = c.design(c.RAIN_F)
+NOM = (1, 1, 0, 0, 0, 0, 0, 0)
+beta_nom = c.load_beta()
+
+ALL_X = np.array(list(itertools.product((0, 1), repeat=8)))
+CUMX = np.cumsum(ALL_X, axis=1)
+RUN = ALL_X @ c.COST_H
+prev = np.hstack([np.zeros((256, 1)), ALL_X[:, :-1]])
+STARTS = ((ALL_X == 1) & (prev == 0)).sum(axis=1)
+COST = RUN + c.START_FEE * STARTS
+NOM_IDX = int(np.where((ALL_X == np.array(NOM)).all(axis=1))[0][0])
+FIRST = {s: (ALL_X[:, :s - 1] == 0).all(axis=1) & (ALL_X[:, s - 1] == 1)
+         for s in range(1, 9)}
+
+
+def enum(beta):
+    cumd = np.cumsum(Xb @ beta)
+    LV = cumd[None, :] - c.PUMP * CUMX
+    feas = (LV.min(axis=1) >= c.LO - c.TOL) & (LV.max(axis=1) <= c.HI + c.TOL)
+    idx = np.where(feas)[0]
+    best_i = idx[np.argmin(COST[idx])]
+    latest = 0
+    for s in range(8, 0, -1):
+        if (feas & FIRST[s]).any():
+            latest = s
+            break
+    return (len(idx), float(COST[best_i]),
+            tuple(int(v) for v in ALL_X[best_i]), latest, bool(feas[NOM_IDX]))
+
+
+# 重建 β 联合样本（与 q1_probe 完全一致）
+Xa = c.design(c.RAIN_A)
+rng = np.random.default_rng(c.SEED)
+B = np.array([np.linalg.lstsq(
+    Xa, np.diff(c.LEVEL_A + rng.uniform(-0.05, 0.05, 9)), rcond=None)[0]
+    for _ in range(5000)])
+b1lo, b1hi = np.percentile(B[:, 0], [5, 95])
+b2lo, b2hi = np.percentile(B[:, 1], [5, 95])
+print(f'β 90%置信矩形: β1∈[{b1lo:.6f},{b1hi:.6f}]  β2∈[{b2lo:.6f},{b2hi:.6f}]')
+
+print('\n角点全枚举:')
+print('β1        β2        可行数  最优费用  最优x              最迟首泵  28元方案可行?')
+corners = []
+for b1, b2 in [(b1lo, b2lo), (b1lo, b2hi), (b1hi, b2lo), (b1hi, b2hi)]:
+    n, best, bx, lat, ok = enum(np.array([b1, b2]))
+    corners.append({'b1': float(b1), 'b2': float(b2), 'n_feasible': n,
+                    'best_cost': best, 'best_x': list(bx),
+                    'latest_first_pump': lat, 'nom_feasible': ok})
+    print(f'{b1:.6f}  {b2:.6f}  {n:4d}   {best:5.1f}   {str(bx):20s}  {lat}        {ok}')
+
+lv_lo = c.levels(NOM, Xb @ [b1lo, b2lo])
+lv_hi = c.levels(NOM, Xb @ [b1hi, b2hi])
+margin_lo = float(lv_lo.min() - c.LO)
+margin_hi = float(c.HI - lv_hi.max())
+print(f'\n28元方案最坏下余量 = {margin_lo:.4f} cm (h2={lv_lo[1]:.4f})')
+print(f'28元方案最坏上余量 = {margin_hi:.4f} cm (h8={lv_hi[-1]:.4f})')
+
+# 联合抽样统计（向量化批量）
+CUMD = np.cumsum(B @ Xb.T, axis=1)
+LV = CUMD[:, None, :] - c.PUMP * CUMX[None, :, :]
+feas = (LV.min(axis=2) >= c.LO - c.TOL) & (LV.max(axis=2) <= c.HI + c.TOL)
+nom_feas = float(feas[:, NOM_IDX].mean())
+best_idx = np.where(feas, COST[None, :], np.inf).argmin(axis=1)
+nom_opt = float((best_idx == NOM_IDX).mean())
+lat = np.zeros(len(B), int)
+for s in range(8, 0, -1):
+    hit = (feas & FIRST[s][None, :]).any(axis=1) & (lat == 0)
+    lat[hit] = s
+best_cost = COST[best_idx]
+lat_dist = {s: float((lat == s).mean()) for s in range(1, 9) if (lat == s).any()}
+cost_dist = {float(v): float((best_cost == v).mean()) for v in np.unique(best_cost)}
+print(f'\n联合抽样 {len(B)} 组:')
+print(f'28元方案仍可行: {nom_feas*100:.2f}%   仍最优: {nom_opt*100:.2f}%')
+print('最迟首泵分布:', {k: f'{v*100:.1f}%' for k, v in lat_dist.items()})
+print('最优费用分布:', {k: f'{v*100:.1f}%' for k, v in cost_dist.items()})
+
+h4_nom = float(37.3 * beta_nom[0] + 25.8 * beta_nom[1])
+h4_hi = float(37.3 * b1hi + 25.8 * b2hi)
+print(f'\n不开泵第4小时末水位 = 37.3*β1 + 25.8*β2')
+print(f'名义值 = {h4_nom:.4f} cm')
+print(f'置信矩形上角 = {h4_hi:.4f} cm (>10 则首泵须提前到第4小时)')
+
+json.dump({'ci': {'b1_lo': float(b1lo), 'b1_hi': float(b1hi),
+                  'b2_lo': float(b2lo), 'b2_hi': float(b2hi)},
+           'corners': corners, 'margin_lo': margin_lo, 'margin_hi': margin_hi,
+           'nom_feasible_frac': nom_feas, 'nom_optimal_frac': nom_opt,
+           'latest_dist': lat_dist, 'cost_dist': cost_dist,
+           'h4_nominal': h4_nom, 'h4_upper': h4_hi},
+          open('q2_sensitivity_results.json', 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=2)
+print('结果已存 q2_sensitivity_results.json')
+\end{lstlisting}
+
+问题三：角点归约鲁棒调度与蒙特卡洛复核（\texttt{q3.py}）。
+\begin{lstlisting}[language=Python]
+# -*- coding: utf-8 -*-
+"""问题三：区间鲁棒泵调度。角点归约(系数全正) + 全枚举 + 蒙特卡洛复核"""
+import json
+import itertools
+import numpy as np
+import common as c
+
+beta = c.load_beta()
+assert beta[0] > 0 and beta[1] > 0, '系数须全正，角点归约才成立'
+d = c.design(c.RAIN_F) @ beta
+d_hi, d_lo = 1.1 * d, 0.9 * d
+
+results = []
+for x in itertools.product((0, 1), repeat=8):
+    hi = c.levels(x, d_hi, +1.0)   # 上界最坏: 初始+1, 雨量全1.1倍
+    lo = c.levels(x, d_lo, -1.0)   # 下界最坏: 初始-1, 雨量全0.9倍
+    if hi.max() <= c.HI + c.TOL and lo.min() >= c.LO - c.TOL:
+        cost, run, starts = c.total_cost(x)
+        results.append({'x': x, 'hi': hi.tolist(), 'lo': lo.tolist(),
+                        'cost': cost, 'run': run, 'starts': starts})
+
+print(f'鲁棒可行方案数: {len(results)} / 256')
+best = min(r['cost'] for r in results)
+ties = [r for r in results if abs(r['cost'] - best) < 1e-9]
+print(f'最低总费用 = {best}, 并列最优方案数 = {len(ties)}')
+for r in ties:
+    print('x =', r['x'], f"运行费={r['run']}, 启动次数={r['starts']}")
+    print('  上包络 =', np.round(r['hi'], 6).tolist())
+    print('  下包络 =', np.round(r['lo'], 6).tolist())
+
+# 并列最优中按"最坏情形安全余量最大"推荐
+for r in ties:
+    r['margin'] = min(c.HI - max(r['hi']), min(r['lo']) - c.LO)
+print('并列方案最坏安全余量:',
+      {str(r['x']): round(r['margin'], 4) for r in ties})
+rec = max(ties, key=lambda r: r['margin'])
+print(f"推荐方案 x = {rec['x']}  最坏余量 = {rec['margin']:.4f} cm")
+
+# 蒙特卡洛复核：推荐方案在随机误差组合下是否恒满足约束
+rng = np.random.default_rng(c.SEED)
+x = rec['x']
+viol = 0
+worst_hi, worst_lo = -np.inf, np.inf
+for _ in range(20000):
+    h0 = rng.uniform(-1, 1)
+    rr = c.RAIN_F[c.T] * rng.uniform(0.9, 1.1, 8)
+    dd = beta[0] * rr + beta[1] * np.r_[0.0, rr[:-1]]
+    lv = c.levels(x, dd, h0)
+    worst_hi = max(worst_hi, lv.max())
+    worst_lo = min(worst_lo, lv.min())
+    if lv.max() > c.HI + 1e-9 or lv.min() < c.LO - 1e-9:
+        viol += 1
+print(f'蒙特卡洛20000组(推荐方案): 越限次数={viol}, '
+      f'样本最高水位={worst_hi:.6f}, 样本最低水位={worst_lo:.6f}')
+
+json.dump({'n_feasible': len(results), 'best_cost': best,
+           'optimal': [{'x': list(r['x']), 'hi': r['hi'], 'lo': r['lo'],
+                        'run': r['run'], 'starts': r['starts'],
+                        'margin': r['margin']} for r in ties],
+           'recommended': {'x': list(rec['x']), 'margin': rec['margin'],
+                           'hi': rec['hi'], 'lo': rec['lo']},
+           'mc': {'scheme': list(x), 'violations': viol,
+                  'worst_hi': float(worst_hi), 'worst_lo': float(worst_lo)}},
+          open('q3_results.json', 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=2)
+print('结果已存 q3_results.json')
+\end{lstlisting}
+
+\end{document}
